@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Will You? 💖</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            overflow: hidden; /* Scroll band kar diya taaki button bhaage to scroll na ho */
+        }
+        
+        .font-hand { font-family: 'Dancing Script', cursive; }
+
+        /* Background Animation */
+        .bg-gradient-anim {
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fad0c4, #a18cd1);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        /* Button Transition for smooth flying */
+        #no-btn {
+            transition: top 0.4s ease, left 0.4s ease, transform 0.4s ease;
+        }
+
+        /* Success Screen Animation */
+        .pop-in { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-anim h-screen w-screen flex items-center justify-center select-none relative">
+
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-10 left-10 text-4xl opacity-40 animate-bounce">💌</div>
+        <div class="absolute bottom-20 right-20 text-5xl opacity-40 animate-pulse">💕</div>
+        <div class="absolute top-1/2 left-5 text-3xl opacity-30">✨</div>
+    </div>
+
+    <main id="card" class="glass rounded-3xl p-8 md:p-12 w-[90%] max-w-md text-center transform transition-all duration-500">
+        
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExajd4Ynh6eG14ZG14ZG14ZG14ZG14ZG14ZG14ZG14ZG14ZSZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/cLS1cfxvGOPVpf9g3y/giphy.gif" 
+             class="w-32 h-32 mx-auto mb-6 drop-shadow-lg" alt="Cute Heart">
+
+        <h1 class="text-4xl md:text-5xl font-hand font-bold text-pink-600 mb-4">
+            Will you be my date?
+        </h1>
+        <p class="text-gray-700 mb-8 text-lg font-medium">
+            Don't say no... 🥺
+        </p>
+
+        <div class="flex flex-col md:flex-row gap-4 justify-center items-center h-20 relative">
+            
+            <button id="yes-btn" class="bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:scale-105 active:scale-95 transition-transform z-10 w-full md:w-auto">
+                YES! 💖
+            </button>
+
+            <button id="no-btn" class="bg-white text-pink-500 font-bold py-3 px-8 rounded-full shadow-md border border-pink-100 hover:bg-gray-50 z-20 w-full md:w-auto">
+                NO 😢
+            </button>
+
+        </div>
+        
+        <p id="cheeky-msg" class="hidden text-pink-600 font-bold mt-6 text-lg animate-pulse">
+            Oops! Option not available anymore 😜
+        </p>
+    </main>
+
+    <div id="success" class="fixed inset-0 hidden flex-col items-center justify-center bg-black/40 backdrop-blur-sm z-50">
+        <div class="bg-white p-10 rounded-3xl text-center shadow-2xl pop-in max-w-sm mx-4 relative overflow-hidden">
+            <div class="text-6xl mb-4">🥰</div>
+            <h2 class="text-4xl font-hand font-bold text-pink-600 mb-2">Yaaay!</h2>
+            <p class="text-gray-600 text-lg">See? I knew you'd say yes! <br> Can't wait! ✨</p>
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-pink-400 to-purple-500"></div>
+        </div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const card = document.getElementById('card');
+        const success = document.getElementById('success');
+        const cheekyMsg = document.getElementById('cheeky-msg');
+
+        let count = 0;
+        const maxMoves = 5;
+
+        // Function to move the button randomly
+        function teleportButton() {
+            if (count >= maxMoves) {
+                // Remove button, show message
+                noBtn.style.display = 'none';
+                cheekyMsg.classList.remove('hidden');
+                return;
+            }
+
+            // Get viewport dimensions (Visible screen area)
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            
+            // Get button dimensions
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            // Calculate Random X and Y
+            // Padding of 20px so it doesn't touch the exact edge
+            const randomX = Math.floor(Math.random() * (screenWidth - btnWidth - 40)) + 20;
+            const randomY = Math.floor(Math.random() * (screenHeight - btnHeight - 40)) + 20;
+            
+            // Apply new position
+            noBtn.style.position = 'fixed'; // Break out of flow
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+            
+            // Add slight rotation for fun
+            const rotate = (Math.random() * 30) - 15;
+            noBtn.style.transform = `rotate(${rotate}deg)`;
+
+            // Change Text for fun
+            const texts = ["Are you sure?", "Think again!", "Catch me!", "Too slow!", "Nope!"];
+            if(count < texts.length) noBtn.innerText = texts[count];
+
+            count++;
+        }
+
+        // --- EVENTS ---
+
+        // 1. Mouse Hover (Desktop)
+        noBtn.addEventListener('mouseenter', teleportButton);
+
+        // 2. Touch Start (Mobile) - Prevents clicking
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Click hone se rokega
+            teleportButton();
+        });
+
+        // 3. Click (Just in case someone clicks super fast)
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            teleportButton();
+        });
+
+
+        // --- YES BUTTON CELEBRATION ---
+        yesBtn.addEventListener('click', () => {
+            // Fire Confetti
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ec4899', '#8b5cf6', '#f43f5e']
+            });
+
+            // Show Success Modal
+            setTimeout(() => {
+                success.classList.remove('hidden');
+                success.classList.add('flex');
+            }, 300);
+        });
+
+    </script>
+</body>
+</html>
